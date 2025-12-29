@@ -10,6 +10,7 @@ const concepts = [
       "Common tasks: classification and regression.",
       "Performance is measured on held-out data.",
     ],
+    example: "Predicting loan approval from past applications.",
     check: {
       question: "Which example best fits supervised learning?",
       options: [
@@ -24,61 +25,67 @@ const concepts = [
   {
     id: "unsupervised",
     title: "Unsupervised Learning",
-    summary: "Finds structure in data without labeled outcomes.",
+    summary: "Models discover structure in data without labeled outcomes.",
     points: [
-      "Learns patterns, clusters, or latent structure.",
-      "Useful for segmentation and discovery.",
-      "Evaluation is often more qualitative.",
+      "Training data includes inputs but no target labels.",
+      "Common tasks: clustering and dimensionality reduction.",
+      "Evaluation focuses on usefulness and interpretability.",
     ],
+    example: "Grouping shoppers by browsing behavior.",
     check: {
-      question: "Unsupervised learning is best described as:",
+      question: "Which example best fits unsupervised learning?",
       options: [
-        "Predicting labels from examples",
-        "Discovering patterns without labeled targets",
-        "Optimizing a model with rewards",
+        "Grouping customers by similarity",
+        "Predicting house prices from past sales",
+        "Labeling images of animals",
       ],
-      answer: 1,
-      rationale: "Unsupervised methods do not use labeled target outputs.",
+      answer: 0,
+      rationale:
+        "Clustering customers uses only input data, which is the hallmark of unsupervised learning.",
     },
   },
   {
     id: "classification",
     title: "Classification",
-    summary: "Assigns inputs to discrete categories.",
+    summary: "Models assign inputs to discrete categories.",
     points: [
-      "Outputs are labels like spam/not spam.",
-      "Models estimate probabilities for each class.",
-      "Accuracy and precision/recall are common metrics.",
+      "Training data includes labeled categories.",
+      "Outputs are classes like spam/not spam.",
+      "Performance is measured with accuracy, precision, and recall.",
     ],
+    example: "Labeling photos as cat or dog.",
     check: {
-      question: "Which is a classification task?",
+      question: "Which example best fits classification?",
       options: [
-        "Predicting tomorrow's temperature",
         "Detecting fraudulent transactions",
         "Estimating delivery time in minutes",
+        "Grouping news articles by topic",
       ],
-      answer: 1,
-      rationale: "Fraud detection typically outputs a class: fraud or not fraud.",
+      answer: 0,
+      rationale:
+        "Fraud detection outputs a class (fraud or not fraud), which defines classification.",
     },
   },
   {
     id: "regression",
     title: "Regression",
-    summary: "Predicts continuous numeric values.",
+    summary: "Models predict continuous numeric values.",
     points: [
+      "Training data includes numeric targets.",
       "Outputs are numbers like cost or time.",
-      "Often evaluated with mean error metrics.",
-      "Can still include confidence intervals.",
+      "Performance is measured with mean error metrics.",
     ],
+    example: "Forecasting energy usage for next week.",
     check: {
-      question: "Regression is most appropriate for:",
+      question: "Which example best fits regression?",
       options: [
-        "Ranking movie genres",
         "Estimating battery life in hours",
         "Grouping articles by topic",
+        "Classifying support tickets",
       ],
-      answer: 1,
-      rationale: "Battery life in hours is a continuous numeric output.",
+      answer: 0,
+      rationale:
+        "Battery life is a continuous number, which is the hallmark of regression.",
     },
   },
   {
@@ -86,19 +93,21 @@ const concepts = [
     title: "Overfitting",
     summary: "A model learns noise instead of general patterns.",
     points: [
-      "Performs well on training data but poorly on new data.",
-      "Often caused by overly complex models.",
+      "Training accuracy is high, but test accuracy is low.",
+      "Often caused by overly complex models or small datasets.",
       "Regularization and more data can help.",
     ],
+    example: "99% training accuracy, 62% test accuracy.",
     check: {
-      question: "A sign of overfitting is:",
+      question: "Which statement best signals overfitting?",
       options: [
         "High training accuracy, low test accuracy",
         "Low training accuracy, high test accuracy",
         "Stable performance across all datasets",
       ],
       answer: 0,
-      rationale: "Overfitting appears as a gap between training and test performance.",
+      rationale:
+        "Overfitting appears as a large gap between training and test performance.",
     },
   },
   {
@@ -106,12 +115,13 @@ const concepts = [
     title: "Features & Labels",
     summary: "Features are inputs; labels are the targets to predict.",
     points: [
+      "Training data pairs features with their labels.",
       "Features describe the example (age, clicks, pixels).",
-      "Labels are the outcomes you want to predict.",
       "Feature quality often matters more than model choice.",
     ],
+    example: "Features: clicks and time on site; label: purchase.",
     check: {
-      question: "In a spam filter, the label is:",
+      question: "Which example best identifies a label?",
       options: ["Email length", "Sender domain", "Spam or not spam"],
       answer: 2,
       rationale: "The label is the outcome the model predicts.",
@@ -260,6 +270,9 @@ export default function App() {
   const [glossaryQuery, setGlossaryQuery] = useState("");
   const [glossaryTag, setGlossaryTag] = useState("all");
 
+  const activeConcept =
+    concepts.find((concept) => concept.id === openConceptId) || concepts[0];
+
   const completedConcepts = Object.keys(conceptAnswers).length;
   const completedScenarios = Object.keys(scenarioAnswers).length;
   const completedQuiz = Object.keys(quizAnswers).length;
@@ -352,67 +365,85 @@ export default function App() {
             in understanding.
           </p>
         </div>
-        <div className="concept-grid">
-          {concepts.map((concept, index) => {
-            const isOpen = openConceptId === concept.id;
-            const selected = conceptAnswers[concept.id];
-            return (
-              <article
+        <p className="section-intro">
+          Each concept is designed to be read in under two minutes. If a term
+          feels unfamiliar, scan the glossary and return to the card. The goal is
+          steady progress, not speed.
+        </p>
+        <div className="concept-layout">
+          <div className="concept-list">
+            {concepts.map((concept, index) => (
+              <button
                 key={concept.id}
-                className={`concept-card ${isOpen ? "open" : ""} reveal`}
+                type="button"
+                className={`concept-tile ${
+                  openConceptId === concept.id ? "active" : ""
+                } reveal`}
                 style={{ animationDelay: `${index * 0.08}s` }}
+                onClick={() => setOpenConceptId(concept.id)}
               >
-                <header>
-                  <button
-                    type="button"
-                    onClick={() => setOpenConceptId(concept.id)}
-                  >
-                    <h3>{concept.title}</h3>
-                    <p>{concept.summary}</p>
-                  </button>
-                </header>
-                {isOpen && (
-                  <div className="concept-body">
-                    <ul>
-                      {concept.points.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                    <div className="check">
-                      <p className="check-question">{concept.check.question}</p>
-                      <div className="options">
-                        {concept.check.options.map((option, optionIndex) => (
-                          <button
-                            key={option}
-                            type="button"
-                            className={`option ${
-                              selected === optionIndex ? "selected" : ""
-                            }`}
-                            onClick={() =>
-                              setConceptAnswers((prev) => ({
-                                ...prev,
-                                [concept.id]: optionIndex,
-                              }))
-                            }
-                          >
-                            {option}
-                          </button>
-                        ))}
-                      </div>
-                      {selected !== undefined && (
-                        <p className="feedback">
-                          {selected === concept.check.answer
-                            ? "Correct. "
-                            : "Not quite. "}
-                          {concept.check.rationale}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                <div>
+                  <h3>{concept.title}</h3>
+                  <p>{concept.summary}</p>
+                </div>
+                <span className="tile-meta">View details</span>
+              </button>
+            ))}
+          </div>
+          <article className="concept-detail reveal">
+            <header>
+              <p className="eyebrow">Selected concept</p>
+              <h3>{activeConcept.title}</h3>
+              <p>{activeConcept.summary}</p>
+            </header>
+            <div className="concept-body">
+              <ul>
+                {activeConcept.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+              {activeConcept.example && (
+                <p className="concept-example">
+                  <strong>Example:</strong> {activeConcept.example}
+                </p>
+              )}
+              <div className="check">
+                <p className="check-question">
+                  {activeConcept.check.question}
+                </p>
+                <div className="options">
+                  {activeConcept.check.options.map((option, optionIndex) => (
+                    <button
+                      key={option}
+                      type="button"
+                      className={`option ${
+                        conceptAnswers[activeConcept.id] === optionIndex
+                          ? "selected"
+                          : ""
+                      }`}
+                      onClick={() =>
+                        setConceptAnswers((prev) => ({
+                          ...prev,
+                          [activeConcept.id]: optionIndex,
+                        }))
+                      }
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+                {conceptAnswers[activeConcept.id] !== undefined && (
+                  <p className="feedback">
+                    {conceptAnswers[activeConcept.id] ===
+                    activeConcept.check.answer
+                      ? "Correct. "
+                      : "Not quite. "}
+                    {activeConcept.check.rationale}
+                  </p>
                 )}
-              </article>
-            );
-          })}
+              </div>
+            </div>
+          </article>
         </div>
       </section>
 
