@@ -31,6 +31,17 @@ A single-page, friendly academic introduction to machine learning concepts with 
    npm run preview
    ```
 
+## Deployment (GitHub Pages)
+1. Push to the `main` branch. The GitHub Actions workflow will build and deploy.
+2. In the repo settings, enable GitHub Pages:
+   - Settings → Pages → Build and deployment → Source: GitHub Actions
+3. Your site will be available at:
+   - `https://<username>.github.io/ml-learning-guide/`
+
+Notes:
+- The Vite base path is set to `/ml-learning-guide/` for production builds, which matches the project site URL.
+- Local dev uses `/` as the base path.
+
 ## Project Structure
 - `index.html` - App shell
 - `src/main.jsx` - React entry point
